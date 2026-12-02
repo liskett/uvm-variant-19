@@ -1,0 +1,71 @@
+- op: load_const
+  constant: 100
+  register: 0
+
+- op: load_const
+  constant: 12
+  register: 1
+
+- op: write_mem
+  address_register: 0
+  value_register: 1
+
+- op: load_const
+  constant: 101
+  register: 0
+
+- op: load_const
+  constant: 34
+  register: 1
+
+- op: write_mem
+  address_register: 0
+  value_register: 1
+
+- op: load_const
+  constant: 102
+  register: 0
+
+- op: load_const
+  constant: 56
+  register: 1
+
+- op: write_mem
+  address_register: 0
+  value_register: 1
+
+- op: read_mem
+  register: 1
+  address: 100
+
+- op: load_const
+  constant: 200
+  register: 0
+
+- op: write_mem
+  address_register: 0
+  value_register: 1
+
+- op: read_mem
+  register: 1
+  address: 101
+
+- op: load_const
+  constant: 201
+  register: 0
+
+- op: write_mem
+  address_register: 0
+  value_register: 1
+
+- op: read_mem
+  register: 1
+  address: 102
+
+- op: load_const
+  constant: 202
+  register: 0
+
+- op: write_mem
+  address_register: 0
+  value_register: 1
