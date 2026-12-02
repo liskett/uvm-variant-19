@@ -1,0 +1,12 @@
+- op: load_const
+  constant: 321
+  register: 22
+- op: read_mem
+  register: 63
+  address: 882
+- op: write_mem
+  address_register: 1
+  value_register: 33
+- op: less_than
+  left_register: 121
+  right_register: 64
