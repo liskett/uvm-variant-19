@@ -19,6 +19,11 @@ from src.interpreter import (
 
 
 SOURCE = Path(__file__).with_name("copy_array.yaml")
+COMPARISON_SOURCE = Path(__file__).with_name("comparison.yaml")
+COMPARISON_START = 300
+COMPARISON_END = 302
+COMPARISON_RESULTS = [1, 0, 0]
+COMPARISON_CASES = ((5, 9, 1), (9, 5, 0), (5, 5, 0))
 SOURCE_START = 100
 DESTINATION_START = 200
 DESTINATION_END = 202
@@ -99,12 +104,38 @@ class InterpreterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             machine.write_mem(address_register, value_register)
 
-    def test_unsupported_operation(self):
-        """Defer execution of the comparison operation to stage four."""
-        text, _fields = REFERENCE_COMMANDS[-1]
-        machine = VirtualMachine(bytes.fromhex(text))
-        with self.assertRaises(ValueError):
-            machine.run()
+    def test_less_than(self):
+        """Execute comparison from reference bytes and preserve register C."""
+        text, fields = REFERENCE_COMMANDS[-1]
+        for left, right, expected in COMPARISON_CASES:
+            with self.subTest(left=left, right=right):
+                machine = VirtualMachine(bytes.fromhex(text))
+                machine.registers[fields["B"]] = left
+                machine.registers[fields["C"]] = right
+                machine.run()
+                self.assertEqual(machine.registers[fields["B"]], expected)
+                self.assertEqual(machine.registers[fields["C"]], right)
+
+    def test_less_than_same_register(self):
+        """Compare a register with itself and store false as an integer."""
+        machine = VirtualMachine(b"")
+        register = 7
+        machine.registers[register] = 15
+        machine.less_than(register, register)
+        self.assertEqual(machine.registers[register], ZERO)
+        self.assertIs(type(machine.registers[register]), int)
+
+    def test_comparison_program(self):
+        """Run the assembly example and verify results in the XML dump."""
+        program = encode_program(assemble(COMPARISON_SOURCE))
+        machine = VirtualMachine(program)
+        machine.run()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "comparison.xml"
+            write_dump(machine.memory, path, COMPARISON_START,
+                       COMPARISON_END)
+            expected = dict(enumerate(COMPARISON_RESULTS, COMPARISON_START))
+            self.assertEqual(read_dump(path), expected)
 
     def test_invalid_range(self):
         """Reject reversed ranges and endpoints outside data memory."""

@@ -22,6 +22,7 @@ INITIAL_VALUE = 0
 LOAD_OPCODE = INSTRUCTION_SPECS["load_const"][0]
 READ_OPCODE = INSTRUCTION_SPECS["read_mem"][0]
 WRITE_OPCODE = INSTRUCTION_SPECS["write_mem"][0]
+LESS_THAN_OPCODE = INSTRUCTION_SPECS["less_than"][0]
 
 
 def extract_field(word, offset, width):
@@ -67,6 +68,7 @@ class VirtualMachine:
             LOAD_OPCODE: self.load_const,
             READ_OPCODE: self.read_mem,
             WRITE_OPCODE: self.write_mem,
+            LESS_THAN_OPCODE: self.less_than,
         }
 
     def load_const(self, operand_b, operand_c):
@@ -82,6 +84,12 @@ class VirtualMachine:
         address = self.registers[operand_b]
         validate_address(address)
         self.memory[address] = self.registers[operand_c]
+
+    def less_than(self, operand_b, operand_c):
+        """Store the integer result of a strict comparison in register B."""
+        left = self.registers[operand_b]
+        right = self.registers[operand_c]
+        self.registers[operand_b] = int(left < right)
 
     def execute(self, fields):
         """Dispatch one decoded instruction to its operation handler."""
